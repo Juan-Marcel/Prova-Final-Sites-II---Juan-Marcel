@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechNexus - Loja de Tecnologia</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="corpo-app">
+  
+  <header class="cabecalho-app">
+    <div class="faixa-promo">🚀 Frete Expresso Grátis para todo o Brasil em compras acima de R$ 199!</div>
+    <div class="conteiner-cabecalho">
+      <div class="logo-marca" onclick="nav('inicio')">
+        <div class="icone-logo"><i class="fa-solid fa-bolt"></i></div>
+        <span class="texto-logo">Tech<span class="texto-primario">Nexus</span></span>
+      </div>
+      <div class="envolve-busca so-pc">
+        <input type="text" id="busca" oninput="filtrar()" placeholder="Buscar produtos e periféricos..." class="campo-busca">
+        <i class="fa-solid fa-magnifying-glass icone-busca"></i>
+      </div>
+      <div class="acoes-cabecalho">
+        <button onclick="nav('perfil')" class="btn-contorno">
+          <i class="fa-solid fa-user texto-primario"></i> <span id="lbl-user" class="linha-pc">Entrar</span>
+        </button>
+        <button onclick="alternaModal('carrinho', true)" class="btn-primario centro-flex">
+          <i class="fa-solid fa-cart-shopping"></i> Carrinho <span id="qtd-car" class="selo-carrinho">0</span>
+        </button>
+      </div>
+    </div>
+    <div class="busca-celular so-celular">
+      <input type="text" id="busca-mob" oninput="filtrar()" placeholder="Buscar..." class="campo-busca">
+    </div>
+  </header>
+
+  <main class="principal-app">
+    <div id="inicio" class="secao-pagina">
+      <div class="painel-destaque">
+        <span class="selo-contorno">⚡ Nova Geração 2026</span>
+        <h1 class="titulo-destaque">Inovação digital e <span class="texto-gradiente">tecnologia extrema.</span></h1>
+        <p class="subtitulo-destaque">Equipamentos projetados com engenharia de ponta e máxima performance para o seu setup.</p>
+      </div>
+      <div class="cabecalho-secao"><i class="fa-solid fa-layer-group texto-primario"></i> Categorias</div>
+      <div id="categorias" class="lista-categorias sem-rolagem"></div>
+      <div class="envolve-titulo-secao">
+        <div class="cabecalho-secao"><i class="fa-solid fa-microchip texto-primario"></i> Produtos em Destaque</div>
+        <span id="txt-total" class="texto-suave texto-pequeno"></span>
+      </div>
+      <div id="grade-prods" class="grade-produtos"></div>
+    </div>
+
+    <div id="produto" class="secao-pagina oculto">
+      <button onclick="nav('inicio')" class="btn-voltar"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+      <div id="conteudo-produto"></div>
+    </div>
+
+    <div id="perfil" class="secao-pagina grade-perfil oculto">
+      <div class="cabecalho-perfil">
+        <h1 class="titulo-pagina">Minha Conta</h1>
+        <button onclick="sair()" class="btn-perigo-contorno">Sair</button>
+      </div>
+      <div class="painel-cartao">
+        <div class="info-usuario">
+          <div id="p-ini" class="circulo-avatar"></div>
+          <div>
+            <h3 id="p-nome" class="fonte-negrito"></h3>
+            <p id="p-email" class="texto-suave texto-pequeno"></p>
+            <span class="selo-vip">Cliente Prime</span>
+          </div>
+        </div>
+        <div class="detalhes-perfil texto-pequeno texto-suave">
+          <p><b>CPF:</b> 123.456.789-00</p>
+          <p><b>Telefone:</b> (11) 98765-4321</p>
+          <p><b>Endereço Padrão:</b> Av. Paulista, 1000<br>Bela Vista, São Paulo - SP</p>
+        </div>
+      </div>
+      <div class="painel-cartao painel-historico" id="hist-pedidos">
+        <h3 class="titulo-painel"><i class="fa-solid fa-clock-rotate-left texto-primario"></i> Histórico de Pedidos</h3>
+      </div>
+    </div>
+
+    <div id="checkout" class="secao-pagina oculto">
+      <h1 class="titulo-pagina cursor-mao hover-primario" onclick="nav('inicio')"><i class="fa-solid fa-arrow-left texto-pequeno"></i> Finalizar Pedido</h1>
+      <div class="grade-checkout">
+        <form id="f-check" onsubmit="finalizar(event)" class="painel-cartao painel-form">
+          <h3 class="titulo-painel"><i class="fa-solid fa-user-check texto-primario"></i> Dados & Entrega</h3>
+          <div class="grade-form">
+            <input type="text" id="c-nome" required placeholder="Nome Completo" class="campo-base coluna-toda">
+            <input type="email" id="c-email" required placeholder="E-mail" class="campo-base">
+            <input type="text" required placeholder="Endereço Completo" class="campo-base">
+          </div>
+          <h3 class="titulo-painel pt-custom"><i class="fa-solid fa-credit-card texto-primario"></i> Pagamento</h3>
+          <div class="opcoes-pagamento">
+            <label id="btn-pix" class="btn-pagamento ativo"><input type="radio" name="pag" checked onchange="setPag('pix')" class="oculto"><i class="fa-brands fa-pix texto-pix"></i> PIX</label>
+            <label id="btn-credito" class="btn-pagamento"><input type="radio" name="pag" onchange="setPag('credito')" class="oculto"><i class="fa-solid fa-credit-card texto-primario"></i> Crédito</label>
+          </div>
+          <div id="pnl-pix" class="painel-pix"><i class="fa-solid fa-qrcode texto-grande"></i><br>Código PIX gerado após confirmar!</div>
+          <div id="pnl-credito" class="painel-credito oculto">
+            <input type="text" placeholder="Número do Cartão" class="campo-base mb-custom">
+            <select id="sel-parc" class="campo-base"></select>
+          </div>
+          <button class="btn-primario btn-grande mt-custom">Confirmar Pedido</button>
+        </form>
+        <div class="painel-cartao painel-resumo">
+          <h3 class="titulo-painel">Resumo</h3>
+          <div id="check-itens" class="itens-resumo"></div>
+          <p class="total-resumo">Total: <span id="check-total" class="texto-destaque"></span></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="m-auth" class="fundo-modal oculto">
+    <div class="cartao-modal">
+      <button onclick="alternaModal('auth', false)" class="btn-fechar"><i class="fa-solid fa-xmark"></i></button>
+      <div class="abas">
+        <button id="b-log" onclick="setAba(true)" class="btn-aba ativo">Entrar</button>
+        <button id="b-cad" onclick="setAba(false)" class="btn-aba">Criar Conta</button>
+      </div>
+      <form id="f-log" onsubmit="entrar(event, false)" class="pilha-form">
+        <input type="email" id="log-email" required value="lucas.mendes@technexus.com.br" class="campo-base">
+        <button class="btn-primario btn-bloco">Acessar Conta</button>
+      </form>
+      <form id="f-cad" onsubmit="entrar(event, true)" class="pilha-form oculto">
+        <input type="text" id="cad-nome" required placeholder="Nome Completo" class="campo-base">
+        <input type="email" id="cad-email" required placeholder="E-mail" class="campo-base">
+        <button class="btn-destaque-btn btn-bloco">Cadastrar</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="m-carrinho" class="fundo-modal modal-direita oculto">
+    <div class="cartao-gaveta">
+      <div class="cabecalho-gaveta"><span class="texto-primario"><i class="fa-solid fa-bag-shopping"></i> Carrinho</span><button onclick="alternaModal('carrinho', false)" class="btn-icone"><i class="fa-solid fa-xmark"></i></button></div>
+      <div id="lista-carrinho" class="corpo-gaveta"></div>
+      <div class="rodape-gaveta">
+        <div class="total-gaveta">Total: <span id="total-car" class="texto-destaque"></span></div>
+        <button onclick="nav('checkout')" class="btn-primario btn-bloco mb-custom">Ir p/ Checkout</button>
+        <button onclick="alternaModal('carrinho', false)" class="btn-fantasma btn-bloco texto-pequeno">Continuar Comprando</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="m-ok" class="fundo-modal oculto">
+    <div class="cartao-modal texto-centro borda-brilho">
+      <i class="fa-solid fa-check-circle icone-sucesso"></i>
+      <h2>Pedido Concluído!</h2>
+      <p class="texto-suave mb-custom">Detalhes enviados ao seu e-mail.</p>
+      <div class="caixa-info">
+        <p>Pedido: <b class="texto-claro">#TNX-<span id="ok-id"></span></b></p>
+        <p>Status: <b class="texto-sucesso">Aprovado</b></p>
+      </div>
+      <button onclick="reseta()" class="btn-primario btn-bloco">Voltar à TechNexus</button>
+    </div>
+  </div>
+
+  <footer class="rodape-app">&copy; 2026 TechNexus. Todos os direitos reservados.</footer>
+  <script src="code.js"></script>
+</body>
+</html>
