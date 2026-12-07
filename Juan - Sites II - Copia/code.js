@@ -1,8 +1,8 @@
-/* O QUE/COMO/POR QUE: Define atalhos para manipular o DOM e formatar moedas. Utilizando funções de seta curtas ($ e fmtMoeda), simplifica-se o acesso a elementos por ID e a transformação de números em reais (R$), reduzindo repetição de código e deixando o arquivo mais limpo para leitura e manutenção. */
+// atalho para dom
 const $ = id => document.getElementById(id);
 const fmtMoeda = v => `R$ ${v.toLocaleString('pt-BR', {minimumFractionDigits:2})}`;
 
-/* O QUE/COMO/POR QUE: Armazena o banco de dados local da loja e o estado atual da aplicação. A constante 'db' contém todos os objetos dos produtos tecnológicos e suas propriedades. Variáveis como 'car', 'user' e 'selCat' guardam escolhas do usuário em memória, evitando chamadas a servidores e permitindo uma interface de resposta imediata. */
+//Armazena o banco de dados local da loja e o estado atual da aplicação. A constante 'db' contém todos os objetos dos produtos tecnológicos e suas propriedades. Variáveis como 'car', 'user' e 'selCat' guardam escolhas do usuário em memória, enquanto 'pedidos' sincroniza o histórico com o localStorage para persistir após recarregar a página. */
 const db = [
   { id: 1, nome: "Smartphone Galaxy S26 Ultra", cat: "Smartphones", p: 4999.9, img: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400", imgs: ["https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400", "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400"], desc: "Processador Snapdragon 8 Elite, tela AMOLED 144Hz.", cores: ["Titânio Preto", "Azul Cobalto", "Prata"], mods: ["256GB", "512GB"] },
   { id: 2, nome: "Headset Gamer Cloud 7.1", cat: "Áudio", p: 349.9, img: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400", imgs: ["https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400"], desc: "Áudio espacial 7.1, iluminação RGB e 40h de bateria.", cores: ["Preto Matte", "Branco"], mods: ["Wireless"] },
@@ -13,8 +13,11 @@ const db = [
 ];
 
 let car = [], user = null, cProd = null, selC = '', selM = '', selCat = 'Todos';
+let pedidos = JSON.parse(localStorage.getItem('tlv_pedidos')) || [
+  { id: '8942', status: 'Entregue', itens: [{ nome: db[1].nome, img: db[1].img, p: db[1].p, q: 1 }] }
+];
 
-/* O QUE/COMO/POR QUE: Controla a navegação estilo Single Page Application (SPA) e alertas na tela. A função 'nav' altera as classes 'oculto' das seções e 'alternaModal' controla pop-ups, permitindo transitar entre início, carrinho e checkout sem recarregar a página, garantindo fluidez na experiência do usuário. */
+
 const alternaModal = (id, show) => $(`m-${id}`).classList.toggle('oculto', !show);
 const nav = p => {
   if (p === 'perfil' && !user) return alternaModal('auth', true);
@@ -30,7 +33,7 @@ const aviso = msg => {
   document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
 };
 
-/* O QUE/COMO/POR QUE: Gerencia a autenticação visual do usuário. Intercala abas de login/cadastro e manipula o objeto 'user' para simular a criação de sessão preenchendo os dados do perfil dinamicamente, permitindo testar o fluxo completo de compra e o preenchimento automático do formulário de checkout. */
+//login e casdastro 
 const setAba = isLog => {
   $('f-log').classList.toggle('oculto', !isLog); $('f-cad').classList.toggle('oculto', isLog);
   $('b-log').className = `btn-aba ${isLog ? 'ativo' : ''}`;
@@ -46,7 +49,7 @@ const entrar = (e, isCad) => {
 };
 const sair = () => { user = null; $('lbl-user').innerText = 'Entrar'; nav('inicio'); aviso('Sessão encerrada.'); };
 
-/* O QUE/COMO/POR QUE: Constrói dinamicamente a grade de produtos e os filtros baseados no array de itens, inserindo Template Strings no innerHTML. Essa técnica separa o conteúdo estrutural do DOM lógico, permitindo atualizar totalmente a vitrine de forma reativa a cada digitação no campo de busca ou clique na categoria. */
+// atualiza a grade de produtos baseado na pesquisa e caracteristica
 const renderUI = (itens = db) => {
   const cats = ['Todos', ...new Set(db.map(p => p.cat))];
   $('categorias').innerHTML = cats.map(c => `<button onclick="selCat='${c}'; renderUI(db.filter(x=>'${c}'==='Todos'||x.cat==='${c}'))" class="btn-categoria ${selCat===c?'ativo':''}">${c}</button>`).join('');
@@ -67,7 +70,7 @@ const renderUI = (itens = db) => {
 };
 const filtrar = () => { const t = ($('busca').value || $('busca-mob').value).toLowerCase(); renderUI(db.filter(p => p.nome.toLowerCase().includes(t) || p.cat.toLowerCase().includes(t))); };
 
-/* O QUE/COMO/POR QUE: Injeta a página completa de detalhes do produto no HTML quando selecionado, utilizando o ID para resgatar informações específicas do objeto. É feito assim para recriar layouts complexos com seletores de variantes sem precisar criar dezenas de páginas estáticas isoladas. */
+// carrega a pagina do produto selecionado, busa info nos id e etc
 const setOp = (t, v) => { t==='c' ? selC=v : selM=v; document.querySelectorAll(`.op-${t}`).forEach(b => b.className = `btn-op op-${t} ${b.innerText.trim()===v?'ativo':''}`); };
 const abrirProd = id => {
   cProd = db.find(p => p.id === id); selC = cProd.cores[0]; selM = cProd.mods[0];
@@ -85,7 +88,7 @@ const abrirProd = id => {
   nav('produto');
 };
 
-/* O QUE/COMO/POR QUE: Executa toda a lógica operacional do carrinho e finalização de compras (cálculos, adição/remoção e seleção de pagamento). Ao centralizar essas operações, o app calcula a matemática automaticamente em tempo real e entrega ao usuário um fluxo limpo e preciso. */
+// calculo do carrinho, add produtos e guarda após fechar pagina
 const atuCar = () => {
   $('qtd-car').innerText = car.reduce((a, b) => a + b.q, 0);
   const t = car.reduce((a, b) => a + (b.p * b.q), 0); $('total-car').innerText = fmtMoeda(t);
@@ -112,9 +115,31 @@ const renderCheck = () => {
   $('check-itens').innerHTML = car.map(i => `<div class="linha-resumo"><p class="texto-suave">${i.q}x ${i.nome} <span class="texto-pequeno bloco">${i.c}</span></p><p class="fonte-negrito">${fmtMoeda(i.p*i.q)}</p></div>`).join('');
   $('sel-parc').innerHTML = [...Array(12)].map((_,i) => `<option>${i+1}x de ${fmtMoeda(t/(i+1))} sem juros</option>`).join('');
 };
-const finalizar = e => { e.preventDefault(); $('ok-id').innerText = Math.floor(Math.random()*9000); alternaModal('ok', true); };
+const finalizar = e => {
+  e.preventDefault();
+  const id = Math.floor(1000 + Math.random() * 9000);
+  $('ok-id').innerText = id;
+  pedidos.unshift({ id, status: 'Aprovado', itens: [...car] });
+  localStorage.setItem('tlv_pedidos', JSON.stringify(pedidos));
+  renderHist();
+  alternaModal('ok', true);
+};
 const reseta = () => { car=[]; atuCar(); $('f-check').reset(); alternaModal('ok', false); nav('inicio'); };
 
-/* O QUE/COMO/POR QUE: Alimenta componentes estáticos ao carregar a janela. Insere pedidos simulados no histórico do perfil e chama a primeira renderização da interface, garantindo que tudo esteja funcional no momento em que o usuário interagir com a loja. */
-$('hist-pedidos').innerHTML += `<div class="item-hist"><div class="cabecalho-hist"><b class="texto-pequeno">#TNX-8942</b><span class="etiqueta-sucesso">Entregue</span></div><div class="centro-flex" style="justify-content: flex-start"><img src="${db[1].img}" style="width:2.5rem;height:2.5rem;border-radius:0.25rem;object-fit:cover;"><div><p class="fonte-negrito texto-pequeno">${db[1].nome}</p><p class="texto-destaque texto-pequeno fonte-negrito">${fmtMoeda(db[1].p)}</p></div></div></div>`;
-window.onload = () => renderUI();
+// renderiza o historico de pedidos do usuario e as entegas
+const renderHist = () => {
+  $('hist-pedidos').innerHTML = `<h3 class="titulo-painel"><i class="fa-solid fa-clock-rotate-left texto-primario"></i> Histórico de Pedidos</h3>` +
+    pedidos.map(ped => `
+      <div class="item-hist">
+        <div class="cabecalho-hist"><b class="texto-pequeno">#TLV-${ped.id}</b><span class="etiqueta-sucesso">${ped.status}</span></div>
+        ${ped.itens.map(i => `
+          <div class="centro-flex" style="justify-content: flex-start; margin-top: 8px;">
+            <img src="${i.img}" style="width:2.5rem;height:2.5rem;border-radius:0.25rem;object-fit:cover;">
+            <div>
+              <p class="fonte-negrito texto-pequeno">${i.q > 1 ? `${i.q}x ` : ''}${i.nome}</p>
+              <p class="texto-destaque texto-pequeno fonte-negrito">${fmtMoeda(i.p * i.q)}</p>
+            </div>
+          </div>`).join('')}
+      </div>`).join('');
+};
+window.onload = () => { renderUI(); renderHist(); };

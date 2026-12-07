@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TechNexus - Loja de Tecnologia</title>
+  <title>TechLivre - Loja de Tecnologia</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
@@ -14,8 +14,8 @@
     <div class="faixa-promo">🚀 Frete Expresso Grátis para todo o Brasil em compras acima de R$ 199!</div>
     <div class="conteiner-cabecalho">
       <div class="logo-marca" onclick="nav('inicio')">
-        <div class="icone-logo"><i class="fa-solid fa-bolt"></i></div>
-        <span class="texto-logo">Tech<span class="texto-primario">Nexus</span></span>
+        <div class="icone-logo"><i class="fa-solid fa-laptop"></i></div>
+        <span class="texto-logo">Tech<span class="texto-primario">Livre</span></span>
       </div>
       <div class="envolve-busca so-pc">
         <input type="text" id="busca" oninput="filtrar()" placeholder="Buscar produtos e periféricos..." class="campo-busca">
@@ -120,7 +120,7 @@
         <button id="b-cad" onclick="setAba(false)" class="btn-aba">Criar Conta</button>
       </div>
       <form id="f-log" onsubmit="entrar(event, false)" class="pilha-form">
-        <input type="email" id="log-email" required value="lucas.mendes@technexus.com.br" class="campo-base">
+        <input type="email" id="log-email" required value="lucas.mendes@techlivre.com.br" class="campo-base">
         <button class="btn-primario btn-bloco">Acessar Conta</button>
       </form>
       <form id="f-cad" onsubmit="entrar(event, true)" class="pilha-form oculto">
@@ -149,14 +149,14 @@
       <h2>Pedido Concluído!</h2>
       <p class="texto-suave mb-custom">Detalhes enviados ao seu e-mail.</p>
       <div class="caixa-info">
-        <p>Pedido: <b class="texto-claro">#TNX-<span id="ok-id"></span></b></p>
+        <p>Pedido: <b class="texto-claro">#TLV-<span id="ok-id"></span></b></p>
         <p>Status: <b class="texto-sucesso">Aprovado</b></p>
       </div>
-      <button onclick="reseta()" class="btn-primario btn-bloco">Voltar à TechNexus</button>
+      <button onclick="reseta()" class="btn-primario btn-bloco">Voltar à TechLivre</button>
     </div>
   </div>
 
-  <footer class="rodape-app">&copy; 2026 TechNexus. Todos os direitos reservados.</footer>
+  <footer class="rodape-app">&copy; TechLivre. Todos os direitos reservados para Juan Marcel 2026.</footer>
   <script src="code.js"></script>
 </body>
 </html>
