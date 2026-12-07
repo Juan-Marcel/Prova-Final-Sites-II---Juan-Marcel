@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const fmtMoeda = v => `R$ ${v.toLocaleString('pt-BR', {minimumFractionDigits:2})}`;
 
-//Armazena o banco de dados local da loja e o estado atual da aplicação. A constante 'db' contém todos os objetos dos produtos tecnológicos e suas propriedades. Variáveis como 'car', 'user' e 'selCat' guardam escolhas do usuário em memória, enquanto 'pedidos' sincroniza o histórico com o localStorage para persistir após recarregar a página. */
+// armazena o banco de dados local da loja e o estado atual da aplicação. A constante 'db' contém todos os objetos dos produtos tecnológicos e suas propriedades. Variáveis como 'car', 'user' e 'selCat' guardam escolhas do usuário em memória, enquanto 'pedidos' sincroniza o histórico com o localStorage para persistir após recarregar a página.
 const db = [
   { id: 1, nome: "Smartphone Galaxy S26 Ultra", cat: "Smartphones", p: 4999.9, img: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400", imgs: ["https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400", "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400"], desc: "Processador Snapdragon 8 Elite, tela AMOLED 144Hz.", cores: ["Titânio Preto", "Azul Cobalto", "Prata"], mods: ["256GB", "512GB"] },
   { id: 2, nome: "Headset Gamer Cloud 7.1", cat: "Áudio", p: 349.9, img: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400", imgs: ["https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400"], desc: "Áudio espacial 7.1, iluminação RGB e 40h de bateria.", cores: ["Preto Matte", "Branco"], mods: ["Wireless"] },
